@@ -2,11 +2,28 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="color-scheme" content="light only">
 <title>彩霸王 · 开奖资料站</title>
 <link rel="stylesheet" href="assets/style.css">
-</head>
+<style>html.edition-ready body{margin:0 auto!important;padding:0!important;background:#420309!important;overflow-x:clip}
+#edition23>#app,#edition23>.wrap,#edition23>.app{width:100%;max-width:100%;margin:0 auto!important;padding:0 1%!important;box-sizing:border-box;background:#fffcf7;overflow-x:clip}
+#edition23 :is(.top-logo,#loading,.draw-strip,#revealStatus,#channels,.quick,.marquee,.datebar,.count-banner,.bottom-tip,.brand,.kaijiang,#tabs,.toolbar,#vf-prog,.banner,.drawcard,.countcard,.foot),
+.edition-ready body>.bottom-nav,.edition-ready body>nav.tab,.edition-ready body>.brandhead,.edition-ready body>.announce,.edition-ready body>.wrap:has(#tabs),.edition-ready body:has(#view-home:not([hidden])) #bnav{display:none!important}
+.edition-ready #view-home{max-width:720px;margin:auto;padding:0;background:white}
+#edition23 .poem,#edition23 .grid9,#edition23 .sects,#edition23 .more,#edition23 .histbox,#edition23 .zodbox,#edition23 .poembox{margin:0 auto 10px;border-radius:10px;overflow:hidden}
+#edition23 :is(.sec-hd,.hist-head,.hot-head,.zod-head,.sects-hd,.more-hd,.zod-hd,.ten-hd,.ten-title,.hist-hd){background:linear-gradient(105deg,#710009,#d11e09)!important;color:#fff5cf!important;border:0!important;padding:9px 10px;font-size:clamp(15px,4.4vw,22px);border-radius:6px}
+#edition23 :is(.sec-hd,.sects-hd,.more-hd,.hist-hd) :is(h2,b,a,span){color:inherit!important}
+#edition23 :is(.grid9,.mods){gap:5px;padding:6px 0}
+#edition23 :is(.mod,.card9){border:1px solid #eedabd;background:linear-gradient(120deg,#fffdf9,#fff4df);box-shadow:0 2px 3px #32190010;border-radius:8px;color:#710009}
+#edition23 :is(.mod,.card9) b{color:#710009}
+#edition23 .foot{display:none}
+#edition23 a{scroll-margin-top:min(26vw,182px)}
+#edition23 :is(.mod,.card9) b{font-size:clamp(15px,4vw,20px)}
+#edition23 :is(.mod .p,.card9 .meta){font-size:clamp(12px,3.2vw,16px);line-height:1.4;white-space:normal;overflow-wrap:anywhere;color:#665348}
+#edition23 :is(.rows,.lx){border:1px solid #e7cfac;border-radius:5px;overflow:hidden}
+@media(min-width:380px){#edition23 .grid9{grid-template-columns:repeat(3,minmax(0,1fr))}}
+</style><link rel="preload" href="panels23.webp" as="image"></head>
 <body>
 <div class="wrap" id="app">
   <div class="top-logo">
@@ -515,5 +532,5 @@
   // 兜底：30s 拉一次（后端接口未就绪时静默失败）
   timer=setInterval(function(){try{fetch(CFG.fn,{method:'POST',headers:{'X-Appwrite-Project':CFG.project,'Content-Type':'application/json'},body:JSON.stringify({path:'/live/latest?doc='+docId,method:'GET',async:false})}).then(function(r){return r.json()}).then(function(j){var d=null;try{d=JSON.parse(j.responseBody||'null')}catch(e){}if(d&&d.issue){if(!primed){primed=true;last=String(d.issue);return;}if(String(d.issue)!==last){last=String(d.issue);refresh()}}}).catch(function(){})}catch(e){}},30000);
 })();</script>
-</body>
+<script src="edition23.js"></script></body>
 </html>
