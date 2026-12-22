@@ -23,7 +23,7 @@
 #edition23 :is(.mod .p,.card9 .meta){font-size:clamp(12px,3.2vw,16px);line-height:1.4;white-space:normal;overflow-wrap:anywhere;color:#665348}
 #edition23 :is(.rows,.lx){border:1px solid #e7cfac;border-radius:5px;overflow:hidden}
 @media(min-width:380px){#edition23 .grid9{grid-template-columns:repeat(3,minmax(0,1fr))}}
-</style><link rel="preload" href="panels23.webp" as="image" fetchpriority="high"><link rel="preload" href="signs23.webp" as="image"><link rel="preload" href="edition23.js?v=2" as="script"></head>
+</style><link rel="preload" href="panels23.webp" as="image" fetchpriority="high"><link rel="preload" href="icons23.webp" as="image"><link rel="preload" href="signs23.webp" as="image"><link rel="preload" href="edition23.js?v=3" as="script"></head>
 <body>
 <div class="wrap" id="app">
   <div class="top-logo">
@@ -532,5 +532,5 @@
   // 兜底：30s 拉一次（后端接口未就绪时静默失败）
   timer=setInterval(function(){try{fetch(CFG.fn,{method:'POST',headers:{'X-Appwrite-Project':CFG.project,'Content-Type':'application/json'},body:JSON.stringify({path:'/live/latest?doc='+docId,method:'GET',async:false})}).then(function(r){return r.json()}).then(function(j){var d=null;try{d=JSON.parse(j.responseBody||'null')}catch(e){}if(d&&d.issue){if(!primed){primed=true;last=String(d.issue);return;}if(String(d.issue)!==last){last=String(d.issue);refresh()}}}).catch(function(){})}catch(e){}},30000);
 })();</script>
-<script src="edition23.js?v=2"></script></body>
+<script src="edition23.js?v=3"></script></body>
 </html>
