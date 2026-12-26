@@ -102,7 +102,7 @@ let tab=Math.max(0,keys.indexOf(new URLSearchParams(location.search).get('game')
 const hub=(view,i=tab)=>'https://11666611.com/history/?from=cbw&game='+keys[i]+'&view='+view
 $('#doors').innerHTML='<a data-link="history">历史开奖</a><a href="#records">资料大全</a><a data-link="trend">走势统计</a><a href="#atlas">号码图鉴</a>' 
 $('#gamebar').innerHTML=games.map((g,i)=>`<button data-i="${i}">${emblem(i).replace('crest',i%2?'crest lotus':'crest')}${g.name}</button>`).join('')
-const line=(r,mini=false)=>'<div class="line">'+(r?r.nums.map((n,i)=>(i===6?(mini?'<button data-reload>刷新</button>':'<strong>+</strong>'):'')+`<span class="${n.color}"><b>${n.c}</b><em>${n.z}</em></span>`).join(''):busy?'正在读取开奖…':'暂无完整记录')+'</div>'
+const line=(r,mini=false)=>'<div class="line">'+(r?XG26.view(r.nums,r===rows[0][0]?XG26.count(r.issue,r.time):7).map((n,i)=>(i===6?(mini?'<button data-reload>刷新</button>':'<strong>+</strong>'):'')+`<span class="${n.color}"><b>${n.c}</b><em>${n.z}</em></span>`).join(''):busy?'正在读取开奖…':'暂无完整记录')+'</div>'
 const issue=r=>r?'第'+r.issue.slice(-3)+'期':''
 function update(){
  const t=Date.now();if(boundary&&t>=boundary)paintAnalysis()
@@ -130,9 +130,9 @@ async function refresh(){
  $('#msg').textContent='正在刷新…'
  const fetchData=async url=>{const r=await fetch('https://789012.com'+url,{cache:'no-store',signal:AbortSignal.timeout(9000)});if(!r.ok)throw Error();return r.json()}
  const clockRead=Periods.sync()
- const payload=await Promise.allSettled([games[0].url,games[1].url,'/data/site-config.json'].map(fetchData))
+ const cfgRead=XG26.read();const payload=await Promise.allSettled([games[0].url,games[1].url,'/data/site-config.json'].map(fetchData))
  clockRead.then(()=>{paintAnalysis();update()})
- if(payload[2].value)configure(payload[2].value)
+ configure(await cfgRead)
  const errors=[]
  games.forEach((g,i)=>{try{const a=parse(i,payload[[0,1,1,2][i]].value);if(!a.length)throw Error();rows[i]=a}catch{errors.push(g.name)}})
  busy=false;$('#msg').textContent=errors.length?errors.join('、')+' 暂未更新，请稍后刷新':''
@@ -229,7 +229,7 @@ function paintAtlas(){paintAnalysis();paintSigns();paintNumber()}
 $('#signs').onclick=e=>{const b=e.target.closest('button');if(b){choices[tab].z=b.dataset.sign;paintSigns()}}
 $('#numbers').onclick=e=>{const b=e.target.closest('button');if(b){choices[tab].n=Number(b.dataset.num);paintNumber()}}
 
-refresh();render();setInterval(update,1000);setInterval(()=>{if(!document.hidden)refresh()},30000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()})
+XG26.watch(render,refresh);refresh();render();setInterval(update,1000);setInterval(()=>{if(!document.hidden)refresh()},30000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()})
 function selectOld(){
  const key=['newhk','newmo','hk'][tab]
  const item=document.querySelector('#channels [data-k="'+key+'"],#tabs [data-k="'+key+'"],#tabs [data-g="'+key+'"]')
