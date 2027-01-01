@@ -110,7 +110,7 @@ function update(){
  const last=rows[i][0],c=countdown(i,last?[{...last,time:Periods.published(last,keys[i])}]:[],t),v=c.pending?'核对中':c.parts.join(':')
  if(i===tab){const timer=$('#count');if(timer.dataset.value!==v){timer.dataset.value=v;timer.innerHTML=c.pending?v:c.parts.map(n=>'<span>'+n+'</span>').join(':')};$('#slot').textContent=c.label+'（北京时间）'}
  $('#t'+i).textContent=v;const date=new Date((c.pending?c.prev:c.next)+28800000),r=rows[i][0]
- const year=r?.issue?.length===7?Number(r.issue.slice(0,4)):0
+ const year=r?.issue?.length===7?Number(r.issue.slice(0,4)):r?.time?new Date(r.time+28800000).getUTCFullYear():0
  const n=year&&date.getUTCFullYear()>year?1:r?Number(r.issue.slice(-3))+1:0
  $('#when'+i).textContent=(n?'第'+String(n).padStart(3,'0')+'期':'下期')+'：'+(date.getUTCMonth()+1)+'月'+date.getUTCDate()+'日 星期'+'日一二三四五六'[date.getUTCDay()]+' '+c.label.slice(-5)
  })
@@ -169,7 +169,7 @@ const Periods=(function(){
   }
   const last=rows[0],start=last&&published(last,key)
   const waiting=!!last&&(!start||now<start+delay)
-  const next=last?(waiting?+last.issue:+last.issue+1):0
+  const next=last?(waiting?+last.issue:(/^(xg|xa|hk|mo)$/.test(key)&&new Date((last.time||start||0)+28800000+86400000).toISOString().slice(5,10)==='01-01'?1:+last.issue+1)):0
   const label=next?String(next).slice(-3).padStart(3,'0')+'期':'下期'
   const until=start?new Date(start+delay+28800000).toISOString():''
   const status=waiting?(until?until.slice(5,10)+' '+until.slice(11,16)+' 公布':'等待核对时间'):'待开'

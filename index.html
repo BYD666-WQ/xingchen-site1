@@ -23,7 +23,27 @@
 #edition23 :is(.mod .p,.card9 .meta){font-size:clamp(12px,3.2vw,16px);line-height:1.4;white-space:normal;overflow-wrap:anywhere;color:#665348}
 #edition23 :is(.rows,.lx){border:1px solid #e7cfac;border-radius:5px;overflow:hidden}
 @media(min-width:380px){#edition23 .grid9{grid-template-columns:repeat(3,minmax(0,1fr))}}
-</style><link rel="preload" href="panels23.webp" as="image" fetchpriority="high"><link rel="preload" href="icons23.webp" as="image"><link rel="preload" href="signs23.webp" as="image"><link rel="preload" href="edition23.js?v=26" as="script"><script id="xg-clock-26">
+</style><link rel="preload" href="panels23.webp" as="image" fetchpriority="high"><link rel="preload" href="icons23.webp" as="image"><link rel="preload" href="signs23.webp" as="image"><link rel="preload" href="edition23.js?v=jan01b" as="script"><script>
+function xgLabel(i){return i==null||i===''?'':String(i).slice(-3).padStart(3,'0')}
+function xgDate(i){
+ const n=parseInt(i,10)||0,now=Date.now()+28800000,y=new Date(now).getUTCFullYear()
+ if(!n||n>366)return n
+ // Short issue labels occur in rolling windows. Map them to the nearest valid Beijing draw date.
+ let best=Infinity
+ for(let year=y-1;year<=y+1;year++){
+   const t=Date.UTC(year,0,n)
+   if(new Date(t).getUTCFullYear()===year&&Math.abs(t-now)<Math.abs(best-now))best=t
+ }
+ return best
+}
+function xgNext(i){const n=+i||0;return n>=365&&new Date(xgDate(n)+86400000).getUTCDate()===1?1:n+1}
+function xgTime(r){return Date.parse(r.visibleFrom||r.publishedAt||'')||xgDate(r.issue)}
+function xgCurrent(md){
+ const c=md&&md.current
+ if(c&&+c.issue>=366&&!c.publishedAt&&!c.numsEnc&&!(c.nums||[]).length&&c.visibleFrom&&new Date(Date.parse(c.visibleFrom)+28800000).toISOString().slice(5,10)==='01-01')c.issue=1
+ return md
+}
+</script><script id="xg-clock-26">
 // Same public clock and per-issue reveal timeline on every New HK board.
 window.XG26=(()=>{
  const day=86400000,offset=28800000,all=[0,1,2,3,4,5,6]
@@ -196,7 +216,7 @@ window.XG26=(()=>{
       v.issue=parseInt(issue,10)||v.issue;v.currentIssue=v.issue;v.nums=nums;v.state='已开奖';
       var hist=(v.history||[]).filter(function(h){return String(h.issue)!==String(issue)});
       hist.unshift({issue:issue,nums:nums});v.history=hist;
-      v.nextIssue=(parseInt(issue,10)||0)+1;
+      v.nextIssue=xgNext(issue);
       var t=(DATA.config.drawTimes.newhk||{});v.nextTime=XC.nextAt(t.time,t.days,new Date());
       renderBalls(v,nums,7,'done',issue);renderHistory(v);
       document.getElementById('zodNow').textContent='当前：'+v.name+' · '+XC.fmtIssue(v.issue);
@@ -263,7 +283,7 @@ window.XG26=(()=>{
     document.getElementById('boards').innerHTML=BOARDS.map(function(b,i){return '<a class="g3" href="'+(i===0?'data.html#pick':(i===1?'#histWrap':(i===2?'#poemWrap':(i===3?'#zodWrap':(i===4?'data.html':(i===5?'gallery.html':(i===6?'trends.html':'#')))))))+'">'+(i+1)+'、'+b[0]+'<small>'+b[1]+'</small></a>'}).join('');
   }
   function renderHistory(v){
-    var all=(v.history||[]).slice().sort(function(a,b){return (parseInt(a.issue,10)||0)-(parseInt(b.issue,10)||0)});
+    var all=(v.history||[]).slice().sort(function(a,b){return xgDate(a.issue)-xgDate(b.issue)});
     var hist=HIST_OPEN?all:all.slice(-HIST_LIMIT);
     document.getElementById('histHead').textContent='近期开奖 · '+XC.fmtIssue(v.issue)+' 已更新 · 共 '+all.length+' 期';
     document.getElementById('hist').innerHTML=hist.length?hist.map(function(h){var nums=XC.norm(h.nums);var sp=nums[6]||{};return '<div class="hrow">'+XC.histLine(h)+'<span class="sub">本期看点:【<em>生肖 '+esc(sp.z||'')+'</em>】 重点:【<u>冷热对照</u>】</span></div>'}).join(''):'<div class="empty">暂无历史数据</div>';
@@ -272,8 +292,8 @@ window.XG26=(()=>{
     btn.textContent=HIST_OPEN?('收起 · 只显示近'+HIST_LIMIT+'期'):('展开全部 '+all.length+' 期');
   }
   function renderHot(){
-    var pick=(DATA.pick&&DATA.pick.rows||[]).slice().sort(function(a,b){return (parseInt(b.issue,10)||0)-(parseInt(a.issue,10)||0)});
-    var z=(DATA.ziliao&&DATA.ziliao.rows||[]).slice().sort(function(a,b){return (parseInt(b.issue,10)||0)-(parseInt(a.issue,10)||0)});
+    var pick=(DATA.pick&&DATA.pick.rows||[]).slice().sort(function(a,b){return xgDate(b.issue)-xgDate(a.issue)});
+    var z=(DATA.ziliao&&DATA.ziliao.rows||[]).slice().sort(function(a,b){return xgDate(b.issue)-xgDate(a.issue)});
     var out=[];
     if(pick[0])out.push('<div class="hotrow"><a href="data.html#pick"><span class="t"><b>'+esc(pick[0].issue)+'期:</b> 本期内幕精选 · 精选 '+esc(pick[0].pick&&pick[0].pick.zodiac)+'-'+esc(pick[0].pick&&pick[0].pick.num)+'</span><span class="new">NEW</span></a></div>');
     if(z[0])out.push('<div class="hotrow"><a href="data.html#ziliao"><span class="t"><b>'+esc(z[0].issue)+'期:</b> 内幕资料 · '+esc(z[0].oddEven||'本期')+' '+esc((z[0].threeZodiac||[]).join(''))+'</span><span class="hot">热</span></a></div>');
@@ -295,7 +315,7 @@ window.XG26=(()=>{
     {key:'pingte',title:'平特①肖',type:'pingte'},
     {key:'danshuangsixiao',title:'单双四肖',type:'danshuangsixiao'}
   ];
-  function sortRows(rows){return (rows||[]).slice().sort(function(a,b){return (parseInt(a.issue,10)||0)-(parseInt(b.issue,10)||0)})}
+  function sortRows(rows){return (rows||[]).slice().sort(function(a,b){return xgDate(a.issue)-xgDate(b.issue)})}
   function buildSpecialMap(){
     var map={},all={};
     function add(issue,nums){var a=XC.norm(nums);if(a.length===7){map[XC.short(issue)]=a[6];all[XC.short(issue)]=a.map(function(x){return x.z})}}
@@ -381,7 +401,7 @@ window.XG26=(()=>{
   }
 
   var CN=['零','一','二','三','四','五','六','七','八','九','十'];
-  function ascRows(rows){return (rows||[]).slice().sort(function(a,b){return (parseInt(a.issue,10)||0)-(parseInt(b.issue,10)||0)})}
+  function ascRows(rows){return (rows||[]).slice().sort(function(a,b){return xgDate(a.issue)-xgDate(b.issue)})}
   function waveClass(c){var n=XC.numClass(c);return n==='red'?'red':(n==='blue'?'blue':'green')}
   function resultHtml(sp,hit,hasWord){
     if(!sp)return '开:? <span class="wave-green">+00</span>'+(hasWord?'<b class="no">待开</b>':'');
@@ -414,7 +434,7 @@ window.XG26=(()=>{
     // ③ 一肖一码
     var picks=ascRows((DATA.pick&&DATA.pick.rows)||[]).slice(-6);
     var curN=parseInt((DATA.games.newhk&&DATA.games.newhk.currentIssue)||0,10);
-    if(curN&&!picks.some(function(p){return String(p.issue)===String(curN+1)}))picks.push({issue:String(curN+1),_pending:true,seven:{zodiac:[],nums:[]},five:{zodiac:[],nums:[]},three:{zodiac:[],nums:[]},pick:{}});
+    if(curN&&!picks.some(function(p){return String(p.issue)===String(xgNext(curN))}))picks.push({issue:String(xgNext(curN)),_pending:true,seven:{zodiac:[],nums:[]},five:{zodiac:[],nums:[]},three:{zodiac:[],nums:[]},pick:{}});
     var pickHtml=picks.map(function(p){
       var sp=spOf(p),dz=drawZod(p.issue),q=p.pick||{};
       var label='待开';
@@ -472,7 +492,7 @@ window.XG26=(()=>{
     el.innerHTML=out;
   }
   function renderPoem(){
-    try{var rows=(DATA.poems&&DATA.poems.rows||[]).slice().sort(function(a,b){return (parseInt(b.issue,10)||0)-(parseInt(a.issue,10)||0)});if(rows[0]&&rows[0].poem){document.querySelector('#poemWrap p').innerHTML=esc(rows[0].poem).replace(/，/g,'，<br>')}}catch(e){}
+    try{var rows=(DATA.poems&&DATA.poems.rows||[]).slice().sort(function(a,b){return xgDate(b.issue)-xgDate(a.issue)});if(rows[0]&&rows[0].poem){document.querySelector('#poemWrap p').innerHTML=esc(rows[0].poem).replace(/，/g,'，<br>')}}catch(e){}
   }
   function renderZodiac(){
     var map={};try{(DATA.numAttrs.rows||[]).forEach(function(r){if(r.zodiac){map[r.zodiac]=map[r.zodiac]||[];map[r.zodiac].push(XC.asNum(r.num))}})}catch(e){}
@@ -528,10 +548,10 @@ window.XG26=(()=>{
     }).join('')||'<div class="new-empty">暂无精选资料</div>';
     out+=tenSection('内幕一肖一码',phtml,'','pick');
     // 7.5 玄机诗象 + 内幕资料（首页截断）
-    var _po=(DATA.poems&&DATA.poems.rows||[]).slice().sort(function(a,b){return (parseInt(b.issue,10)||0)-(parseInt(a.issue,10)||0)});
+    var _po=(DATA.poems&&DATA.poems.rows||[]).slice().sort(function(a,b){return xgDate(b.issue)-xgDate(a.issue)});
     var poHtml=_po[0]?'<div class="ten-poem"><span class="ten-poem-iss">'+esc(XC.short(_po[0].issue))+'期</span><p>'+esc(_po[0].poem||'')+'</p><a class="ten-poem-more" href="data.html#poems">查看全部 ›</a></div>':'<div class="new-empty">暂无玄机诗象</div>';
     out+=tenSection('玄机诗象',poHtml,'','poems');
-    var _zl=(DATA.ziliao&&DATA.ziliao.rows||[]).slice().sort(function(a,b){return (parseInt(b.issue,10)||0)-(parseInt(a.issue,10)||0)}).slice(0,3);
+    var _zl=(DATA.ziliao&&DATA.ziliao.rows||[]).slice().sort(function(a,b){return xgDate(b.issue)-xgDate(a.issue)}).slice(0,3);
     var zlHtml=_zl.map(function(r){var t=String(r.text||'内幕资料');var sum=[r.oddEven?'单双 '+r.oddEven:'',(r.threeZodiac||[]).length?'三肖 '+r.threeZodiac.join(''):'',r.result&&r.result.z?'开 '+r.result.z+r.result.c:''].filter(Boolean).join(' · ')||'内幕资料 · 每日更新';return '<div class="ten-zl-row"><b>'+esc(XC.short(r.issue))+'期</b><div><span class="ten-zl-t">'+esc(t)+'</span><span class="ten-zl-s">'+esc(sum)+'</span></div></div>'}).join('')||'<div class="new-empty">暂无内幕资料</div>';
     if(_zl.length)zlHtml+='<a class="ten-zl-more" href="data.html#ziliao">查看全部 ›</a>';
     out+=tenSection('内幕资料',zlHtml,'','ziliao');
@@ -616,5 +636,5 @@ window.XG26=(()=>{
   // 兜底：30s 拉一次（后端接口未就绪时静默失败）
   timer=setInterval(function(){try{fetch(CFG.fn,{method:'POST',headers:{'X-Appwrite-Project':CFG.project,'Content-Type':'application/json'},body:JSON.stringify({path:'/live/latest?doc='+docId,method:'GET',async:false})}).then(function(r){return r.json()}).then(function(j){var d=null;try{d=JSON.parse(j.responseBody||'null')}catch(e){}if(d&&d.issue){if(!primed){primed=true;last=String(d.issue);return;}if(String(d.issue)!==last){last=String(d.issue);refresh()}}}).catch(function(){})}catch(e){}},30000);
 })();</script>
-<script src="edition23.js?v=26"></script></body>
+<script src="edition23.js?v=jan01b"></script></body>
 </html>
